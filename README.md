@@ -15,6 +15,17 @@ A local-first desktop dictionary for collecting words and practising them with s
 - SM-2 practice, review tracking, import/export, and a local SQLite database.
 - Python + PyQt6; available on the AUR as `lexis-git`.
 
+### What happens when a lookup fails?
+
+The [Gemini service](lexis/services/ai_service.py) requests a typed Pydantic response and validates JSON if the SDK does not return a parsed object. A missing word is a dictionary result. A temporary provider failure triggers backoff, up to three attempts in total. Permanent errors stop immediately. Schema checks establish the shape of the response, not the accuracy of a definition.
+
+**31 offline tests** cover the service, including blocked output, invalid JSON and retries. The [test module](tests/test_ai_service.py) uses simulated responses. Run it after activating your environment.
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -q tests/test_ai_service.py
+```
+
 ### Getting started
 
 Install from source with Python 3.10+. On Arch Linux, `yay -S lexis-git` is an alternative.
@@ -44,6 +55,12 @@ Kelimeleri kaydetmek ve aralıklı tekrarla çalışmak için local-first masaü
 - Açık kaynaklarda bulunduğunda anlam, örnek cümle, eş anlamlı ve telaffuz bilgisi.
 - SM-2 alıştırmaları, tekrar takibi, içe/dışa aktarma ve yerel SQLite veritabanı.
 - Python + PyQt6; AUR üzerinde `lexis-git` paketi.
+
+### Arama başarısız olursa ne olur?
+
+[Gemini servisi](lexis/services/ai_service.py) Pydantic şemasına uygun bir yanıt ister. SDK ayrıştırılmış bir nesne döndürmezse JSON metnini doğrular. Sözcük bulunamadığında yeniden deneme yapmaz. Geçici servis hatalarında bekleme süresini artırarak toplamda en fazla üç kez dener. Kalıcı hatalarda durur. Şema, tanımın doğruluğunu garanti etmez.
+
+[31 çevrimdışı test](tests/test_ai_service.py) geçersiz JSON, engellenen yanıt ve yeniden deneme gibi durumları kapsar. Testler gerçek API anahtarı kullanmaz.
 
 ### Başlangıç
 
